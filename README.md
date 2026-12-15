@@ -1,19 +1,21 @@
 # ostracon-demo
 
-[Ostracon](https://github.com/lduo8438-max/ostracon) 的線上 demo。
+Static live demo for [Ostracon](https://github.com/cgsaxto/ostracon), hosted at
+**[https://cgsaxto.github.io/ostracon-demo/](https://cgsaxto.github.io/ostracon-demo/)**.
 
-**這個 repo 裡全部是產生檔**，由 `ostracon export` 從索引匯出：
+**All corpus data in this repository is generated** by `ostracon export` from local SQLite indexes
+(schema v5, parent-aware lineage, zero LLM):
 
 ```bash
-ostracon export --db <index.db> --out <dir> --label <語料名稱>
+ostracon export --db <index.db> --out <dir> --label <corpus-label>
 ```
 
-之所以與主 repo 分開，是為了不讓想安裝這個工具的人多下載這 38 MB
-——安裝摩擦是開源專案的頭號死因。
+These ~38 MB of static artifacts live in a separate repository so installing `ostracon` itself
+remains lightweight. Each corpus (`vuejs-core/`, `create-t3-app/`, `osiris/`) is pinned to a fixed
+commit snapshot rather than mirrored live.
 
-三個語料各自釘在固定的 commit，是快照不是即時服務。
+## Walkthrough GIF
 
-## 這支 GIF
-
-`ostracon-w4.gif`（10 秒）走過一遍：全部宣告 → 被推翻的做法 → 篩選 → 挑一條
-看它的時間軸與意圖。畫面上的數字與各語料的 `api/summary.json` 同源。
+`ostracon-w4.gif` (10 seconds) walks through the Evolution Workspace: all declarations → ostracised
+approaches → filtering → opening a declaration's timeline and verbatim evidence. All figures on the
+landing page are loaded dynamically from each corpus's `api/summary.json`.

@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ostracon — 三個真實 repo 的決策演化史</title>
+<title>Ostracon — Decision Evolution of Three Real Repositories</title>
 <style>
 :root {
   --ground: #eceff1; --surface: #fff; --ink: #16191d; --muted: #6a7279;
@@ -35,8 +35,6 @@ a.card:hover { border-color: var(--ink); }
 .card dd { margin: 0; text-align: right; font-weight: 700; }
 .shows { margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--rule); color: var(--muted); }
 
-/* 精選案例：一條被推翻的做法的完整故事。**與清單排序無關**——排序是資料的
-   性質，精選是編輯的選擇，兩者混在一起的話「為什麼這條在最上面」就答不出來。 */
 a.featured {
   display: block; margin: 0 0 22px; padding: 16px 18px; background: var(--surface);
   color: inherit; text-decoration: none; border: 1px solid var(--rule-strong);
@@ -59,21 +57,20 @@ footer { margin-top: 34px; color: var(--muted); }
 footer a { color: var(--ink); }
 </style>
 <script>
-// **數字一律由各語料的 summary.json 填，頁面裡不留任何手打的數字。**
-// 手填過一次就出過事：landing 寫「被推翻的做法 710」而 CLI 顯示 537，
-// 兩邊在數不同的母體（前者含測試骨架）。同一份 JSON 才不會再分岔。
+// Always populate metrics dynamically from each corpus's summary.json so the
+// landing page never drifts from the exported index.
 addEventListener("DOMContentLoaded", async () => {
   for (const dl of document.querySelectorAll(".stats")) {
     const corpus = dl.dataset.corpus;
     try {
       const s = await (await fetch(`./${corpus}/api/summary.json`)).json();
       dl.innerHTML = [
-        ["有專屬理由的改動", `${s.changesWithEntityIntent} / ${s.changes}`],
-        ["只有整批理由", String(s.changesWithBatchIntent)],
-        ["被推翻的做法（A 級確證）", String(s.ostracised.shown)],
+        ["Entity-specific rationales", `${s.changesWithEntityIntent} / ${s.changes}`],
+        ["Batch-only rationales", String(s.changesWithBatchIntent)],
+        ["Ostracised (Grade A verified)", String(s.ostracised.shown)],
       ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     } catch {
-      dl.innerHTML = "<dt>載入失敗</dt><dd>—</dd>";
+      dl.innerHTML = "<dt>Failed to load</dt><dd>—</dd>";
     }
   }
 });
@@ -81,23 +78,27 @@ addEventListener("DOMContentLoaded", async () => {
 <main>
   <h1>Ostracon</h1>
   <p class="lede">
-    從 git history 重建程式碼的<b>決策演化史</b>：一段程式碼何時誕生、被哪幾次改動
-    重塑、每次的理由是什麼、以及哪些做法試過又被推翻。
-    <b>全程零 LLM</b>——這些畫面上的每一個字都來自 AST 解析、雜湊比對與逐字引文。
+    Reconstructs the <b>decision evolution</b> of code directly from git history:
+    when a declaration was born, which commits structurally reshaped it, why it changed,
+    and which approaches were tried and later removed.
+    <b>Zero LLM</b> — every word on these pages comes from Tree-sitter AST parsing,
+    four-layer content hashing, and span-verified verbatim quotes.
   </p>
   <p class="note">
-    意圖欄的空白是<b>真實的觀測值</b>，不是還沒載入。理由是稀有的：三個語料裡
-    說得出專屬理由的改動都不到 0.3%。這個工具的價值不在於把空格填滿。
+    Empty intent cells are <b>real observations</b>, not unloaded placeholders.
+    Explicit rationales are rare: across all three corpora, fewer than 0.3% of changes
+    carry an entity-specific stated rationale. Ostracon never fills those blanks with guesses.
   </p>
 
   <a class="featured"
      href="./vuejs-core/#582d20e82801eed05b088cbbaacc1b71a04c5bb8da4b491011b0b69b68956445">
-    <div class="kicker">Featured excavation ／ 精選案例</div>
+    <div class="kicker">Featured excavation</div>
     <h2>packages/reactivity/src/Dep.ts:hasBit</h2>
     <p class="story">
-      用位元旗標加速依賴的重新追蹤——<b>當天引入，當天撤掉</b>。
-      Ostracon 只憑結構就找得到它：這個宣告誕生又消亡，而且移除掉的內容
-      與當初加入的<b>逐字相同</b>（A 級確證，git 層面可獨立驗證）。
+      Bitwise dependency tracking to speed up re-tracking — <b>introduced and removed on the same day</b>.
+      Ostracon detects it purely from structure: the declaration was born, removed in full,
+      and the removed body is <b>verbatim identical</b> to what was added
+      (Grade A verified, independently auditable at the git layer).
     </p>
     <ol>
       <li><span>2021-07-16</span>
@@ -106,53 +107,58 @@ addEventListener("DOMContentLoaded", async () => {
         <q>refactor: reduce bundle size</q></li>
     </ol>
     <p class="after">
-      兩行都是 commit 主旨的<b>逐字引用</b>，不是抽取出來的理由——這兩顆 commit
-      都沒有因果標記，所以它們的意圖欄是空的。<b>這條的故事由結構說完，不靠文字。</b>
-      點進去看完整時間軸 →
+      Both lines are <b>verbatim commit subjects</b>, not extracted rationales — neither commit
+      carries a causal marker, so their intent cells stay blank. <b>Structure tells this story without prose.</b>
+      Open full timeline →
     </p>
   </a>
 
   <div class="grid">
     <a class="card" href="./vuejs-core/">
       <h2>vuejs/core</h2>
-      <div class="sub">7,156 commit</div>
+      <div class="sub">7,156 commits</div>
       <dl class="stats" data-corpus="vuejs-core"></dl>
-      <div class="shows">意圖層的正面展示。非 squash 歷史，理由指得到單一宣告。</div>
+      <div class="shows">
+        Positive showcase for the intent layer: non-squashed history where verbatim
+        rationales attribute cleanly to individual declarations.
+      </div>
     </a>
 
     <a class="card" href="./create-t3-app/">
       <h2>t3-oss/create-t3-app</h2>
-      <div class="sub">1,378 commit</div>
+      <div class="sub">1,378 commits</div>
       <dl class="stats" data-corpus="create-t3-app"></dl>
       <div class="shows">
-        <b>誠實留白。</b>release squash 銷毀了「哪句話對應哪次改動」的映射，
-        候選因此不升格成意圖。
+        <b>Honest blanks.</b> Release squashes destroy the mapping between prose and
+        individual changes, so aggregate candidates are intentionally withheld rather than promoted.
       </div>
     </a>
 
     <a class="card" href="./osiris/">
       <h2>osiris</h2>
-      <div class="sub">99 commit</div>
+      <div class="sub">99 commits</div>
       <dl class="stats" data-corpus="osiris"></dl>
       <div class="shows">
-        小型專案的樣子。<b>一次都沒有替單一宣告寫過理由</b>——整批理由那一欄
-        全部是少數幾條引文共用的。
+        Small-project baseline: <b>zero commits state an entity-specific rationale</b> —
+        every rationale count in the batch column comes from a handful of shared quotes.
       </div>
     </a>
   </div>
 
   <footer>
-「被推翻的做法」只計 <b>A 級</b>——結構上可獨立驗證（git revert，或移除的與加入的
-    逐字相同）。C 級是「僅生命週期符合、未經證實」，不當成結論呈現。
-    每個語料都釘在固定的 commit，是快照不是即時服務。原始碼與方法論：
-    <a href="https://github.com/lduo8438-max/ostracon">github.com/lduo8438-max/ostracon</a>
+    "Ostracised" counts <b>Grade A only</b> — structurally verifiable removals (a git revert, or removed
+    code verbatim identical to what was introduced). Grade C entries match the lifecycle only and are
+    labeled as unverified rather than conclusions. Each corpus is pinned to a fixed commit snapshot, not
+    a live mirror. Source code and methodology:
+    <a href="https://github.com/cgsaxto/ostracon">github.com/cgsaxto/ostracon</a>
     <br><br>
-    <b>程式碼片段只在來源公開、且經明示匯出時提供。</b> 索引本身不存原始碼——只有
-    blob 雜湊與 byte 位移——所以斷層畫面的前後兩版是匯出時回讀該語料 git 物件切出來的，
-    而且要匯出者明確指定才會嵌入。
-    <b>vuejs/core</b> 與 <b>create-t3-app</b> 皆為 MIT
-    （© 2018–present Yuxi (Evan) You and Vue contributors；© 2022 Shoubhit Dash），
-    兩者已嵌入；<b>osiris</b> 沒有公開授權，<b>刻意不嵌入原始碼</b>，所以它的斷層畫面
-    會標明片段未匯出，而不是留下一塊沒有解釋的空白。片段最多 24 行，超過會標示原始行數。
+    <b>Discontinuity code snippets are embedded only for open-licensed sources with explicit opt-in.</b>
+    The SQLite index stores blob hashes and byte offsets rather than raw source text, so before/after
+    snippets are read from git objects only when <code>--repo</code> is passed to <code>ostracon export</code>.
+    <b>vuejs/core</b> and <b>create-t3-app</b> are MIT-licensed
+    (© 2018–present Yuxi (Evan) You and Vue contributors; © 2022 Shoubhit Dash) and include snippets;
+    <b>osiris</b> has no public license and is <b>intentionally exported without source snippets</b>,
+    so its discontinuity view states that snippets were omitted rather than showing an unexplained gap.
+    Snippets are capped at 24 lines, with original line counts shown when truncated.
   </footer>
 </main>
